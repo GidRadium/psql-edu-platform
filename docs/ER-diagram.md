@@ -120,3 +120,24 @@ Enrollments
 - completed_at (nullable)
 
 UNIQUE(student_id, course_id)
+
+---
+
+```mermaid
+erDiagram
+    TEACHERS ||--o{ COURSES : ведут
+    COURSES ||--o{ MODULES : содержат
+    MODULES ||--o{ LESSONS : содержат
+
+    COURSES ||--o{ ENROLLMENTS : имеют_записи
+    COURSES ||--o{ REVIEWS : получают_отзывы
+
+    STUDENTS ||--o{ ENROLLMENTS : оформляют_записи
+    STUDENTS ||--o{ REVIEWS : оставляют
+    STUDENTS ||--o{ SUBSCRIPTIONS : оформляют
+
+    ENROLLMENTS ||--o{ LESSONS_PROGRESS : имеют_прогресс
+    LESSONS ||--o{ LESSONS_PROGRESS : имеют_записи_о_прохождении
+
+    ENROLLMENTS ||--o| CERTIFICATES : могут_иметь_сертификат
+```
