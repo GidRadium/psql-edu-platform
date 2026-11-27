@@ -15,7 +15,7 @@
 
 Некоторые важные идеи.
 - Мы строим онлайн платформу. Туда приходят преподаватели. Они хотят создать и провести курсы. Значит курсы принадлежат преподавателям => teacher_id у курса. Курса без преподавателя быть не может.
-- У курса есть датавремя начала. Конец, наверное, не обязателен, но возможен.
+- У курса есть датавремя начала. Конец, наверное, не обязателен, но возможен. Начало туда же. Но если есть конец, то начало обязано быть.
 - Отзыв ставится курсу, и, соответственно, его преподавателю. Это одна оценка.
 - Сегодняшняя дата между началом и концом (или конца нет) => курс активен. Если начала нет, курс не активен.
 - У уроков, за которые нет оценивания работы студентом - mark - null.
@@ -23,21 +23,21 @@
 ---
 
 Students
-- id
+- id (PK)
 - name
 
 ---
 
 Teachers
-- id
+- id (PK)
 - name
 - specialization
 
 ---
 
 Courses
-- id
-- teacher_id
+- id (PK)
+- teacher_id (FK, NOT NULL)
 - title
 - direction (programming, design, marketing, languages)
 - difficulty (beginner, intermediate, advanced)
@@ -50,63 +50,73 @@ Courses
 ---
 
 Modules
-- id
-- course_id
+- id (PK)
+- course_id (FK)
 - number
 - title
+
+UNIQUE(course_id, number)
 
 ---
 
 Lessons
-- id
-- module_id
+- id (PK)
+- module_id (FK)
+- number
 - title
 - type (video, text, interactive)
-- number
+
+UNIQUE(module_id, number)
 
 ---
 
 Reviews
-- id
-- student_id
-- course_id 
-- rating
+- id (PK)
+- student_id (FK)
+- course_id (FK)
+- rating (NOT NULL)
 - comment
+
+UNIQUE(student_id, course_id)
+CHECK(rating BETWEEN 1 AND 5)
 
 ---
 
 Subscriptions
-- id
-- student_id
+- id (PK)
+- student_id (FK)
 - access_level (beginner, intermediate, advanced)
 - plan_type (monthly, yearly)
-- started_at
-- ended_at
+- started_at (NOT NULL)
+- ended_at (NOT NULL)
 
+---
+
+Certificates
+- id (PK)
+- enrollment_id (FK, UNIQUE, NOT NULL)
+- issued_at (NOT NULL)
 
 ---
 
 LessonsProgresses
-- id
-- student_id
-- lesson_id
+- id (PK)
+- enrollment_id (FK)
+- lesson_id (FK)
 - started_at
 - completed_at (nullable)
 - mark (nullable)
 - time_spent_minutes
 
+UNIQUE (enrollment_id, lesson_id)
+
 ---
 
 Enrollments
-- id
-- student_id
-- course_id
+- id (PK)
+- student_id (FK)
+- course_id (FK)
 - enrolled_at
 - completed_at (nullable)
 
----
-
-Certificates
-- id
-- enrollment_id
-- issued_at
+UNIQUE(student_id, course_id)
